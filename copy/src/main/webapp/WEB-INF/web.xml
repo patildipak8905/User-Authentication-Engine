@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+         https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>User Authentication Engine</display-name>
+
+    <context-param>
+        <param-name>appName</param-name>
+        <param-value>Auth Engine</param-value>
+    </context-param>
+
+    <context-param>
+        <param-name>uploadDir</param-name>
+        <param-value>uploads</param-value>
+    </context-param>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <!-- ============================================================
+         FILTERS
+         KEY FIX: AuthenticationFilter now only runs on protected URLs
+         NOT on /* — that was causing the infinite redirect loop
+    ============================================================ -->
+
+   <!-- Filter 1 : Authentication — only on protected paths -->
+<filter>
+    <filter-name>AuthenticationFilter</filter-name>
+    <filter-class>com.authengine.filter.AuthenticationFilter</filter-class>
+</filter>
+
+<filter-mapping>
+    <filter-name>AuthenticationFilter</filter-name>
+    <url-pattern>/docs/*</url-pattern>
+</filter-mapping>
+<filter-mapping>
+    <filter-name>AuthenticationFilter</filter-name>
+    <url-pattern>/admin/*</url-pattern>
+</filter-mapping>
+<filter-mapping>
+    <filter-name>AuthenticationFilter</filter-name>
+    <url-pattern>/dashboard/*</url-pattern>
+</filter-mapping>
+
+<!-- ✅ ADD IT HERE -->
+<filter-mapping>
+    <filter-name>AuthenticationFilter</filter-name>
+    <url-pattern>/profile</url-pattern>
+</filter-mapping>
+
+    <!-- Filter 2 : Authorization — role check on protected paths -->
+    <filter>
+        <filter-name>AuthorizationFilter</filter-name>
+        <filter-class>com.authengine.filter.AuthorizationFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthorizationFilter</filter-name>
+        <url-pattern>/admin/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>AuthorizationFilter</filter-name>
+        <url-pattern>/docs/*</url-pattern>
+    </filter-mapping>
+
+    <!-- Filter 3 : Audit — log page visits (safe on all URLs) -->
+    <filter>
+        <filter-name>AuditFilter</filter-name>
+        <filter-class>com.authengine.filter.AuditFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuditFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+	
+    <!-- ============================================================
+         SERVLETS — AUTH
+    ============================================================ -->
+    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.auth.LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/auth/login</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>RegisterServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.auth.RegisterServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>RegisterServlet</servlet-name>
+        <url-pattern>/auth/register</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>LogoutServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.auth.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LogoutServlet</servlet-name>
+        <url-pattern>/auth/logout</url-pattern>
+    </servlet-mapping>
+	<servlet>
+    <servlet-name>ProfileServlet</servlet-name>
+    <servlet-class>com.authengine.servlet.auth.ProfileServlet</servlet-class>
+</servlet>
+<servlet-mapping>
+    <servlet-name>ProfileServlet</servlet-name>
+    <url-pattern>/profile</url-pattern>
+</servlet-mapping>
+
+    <!-- ============================================================
+         SERVLETS — DOCUMENTS
+    ============================================================ -->
+    <servlet>
+        <servlet-name>DocumentListServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.document.DocumentListServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DocumentListServlet</servlet-name>
+        <url-pattern>/docs/list</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>DocumentViewServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.document.DocumentViewServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DocumentViewServlet</servlet-name>
+        <url-pattern>/docs/view</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>DocumentUploadServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.document.DocumentUploadServlet</servlet-class>
+        <multipart-config>
+            <max-file-size>10485760</max-file-size>
+            <max-request-size>20971520</max-request-size>
+            <file-size-threshold>1048576</file-size-threshold>
+        </multipart-config>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DocumentUploadServlet</servlet-name>
+        <url-pattern>/docs/upload</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>DocumentDownloadServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.document.DocumentDownloadServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DocumentDownloadServlet</servlet-name>
+        <url-pattern>/docs/download</url-pattern>
+    </servlet-mapping>
+
+    <!-- ============================================================
+         SERVLETS — ADMIN
+    ============================================================ -->
+    <servlet>
+        <servlet-name>AdminDashboardServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.admin.AdminDashboardServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminDashboardServlet</servlet-name>
+        <url-pattern>/admin/dashboard</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>UserManagementServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.admin.UserManagementServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>UserManagementServlet</servlet-name>
+        <url-pattern>/admin/users</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>PermissionServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.admin.PermissionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PermissionServlet</servlet-name>
+        <url-pattern>/admin/permissions</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AuditLogServlet</servlet-name>
+        <servlet-class>com.authengine.servlet.admin.AuditLogServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AuditLogServlet</servlet-name>
+        <url-pattern>/admin/logs</url-pattern>
+    </servlet-mapping>
+	<servlet>
+    <servlet-name>DocumentPreviewServlet</servlet-name>
+    <servlet-class>com.authengine.servlet.document.DocumentPreviewServlet</servlet-class>
+</servlet>
+<servlet-mapping>
+    <servlet-name>DocumentPreviewServlet</servlet-name>
+    <url-pattern>/docs/preview</url-pattern>
+</servlet-mapping>
+<servlet>
+    <servlet-name>AccessRequestServlet</servlet-name>
+    <servlet-class>com.authengine.servlet.document.AccessRequestServlet</servlet-class>
+</servlet>
+<servlet-mapping>
+    <servlet-name>AccessRequestServlet</servlet-name>
+    <url-pattern>/docs/request-access</url-pattern>
+</servlet-mapping>
+
+<servlet>
+    <servlet-name>AdminAccessRequestServlet</servlet-name>
+    <servlet-class>com.authengine.servlet.admin.AdminAccessRequestServlet</servlet-class>
+</servlet>
+<servlet-mapping>
+    <servlet-name>AdminAccessRequestServlet</servlet-name>
+    <url-pattern>/admin/requests</url-pattern>
+</servlet-mapping>
+    <!-- ============================================================
+         WELCOME + ERROR PAGES
+    ============================================================ -->
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <error-page>
+        <error-code>403</error-code>
+        <location>/views/error/403.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/views/error/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/views/error/500.jsp</location>
+    </error-page>
+
+</web-app>
